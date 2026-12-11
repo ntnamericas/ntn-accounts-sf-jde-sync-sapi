@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os"
+	xmlns:outlook365="http://www.mulesoft.org/schema/mule/outlook365"
+	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
 	xmlns:email="http://www.mulesoft.org/schema/mule/email"
 	xmlns:wsc="http://www.mulesoft.org/schema/mule/wsc"
 	xmlns:db="http://www.mulesoft.org/schema/mule/db"
 	xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
-	xmlns:http="http://www.mulesoft.org/schema/mule/http"
-	xmlns="http://www.mulesoft.org/schema/mule/core"
-	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+	xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
 http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd 
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd
 http://www.mulesoft.org/schema/mule/wsc http://www.mulesoft.org/schema/mule/wsc/current/mule-wsc.xsd
 http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd
-http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/outlook365 http://www.mulesoft.org/schema/mule/outlook365/current/mule-outlook365.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
 	<http:listener-config
 		name="ntn-jde-sync-sapi-httpListenerConfig">
 		<http:listener-connection
@@ -36,7 +38,7 @@ http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mu
 		value="${mule.env}" />
 	<global-property doc:name="Global Property"
 		doc:id="a518bfdd-6532-4935-acc8-2f3d52aafbe2" name="secure.key"
-		value="secure12345" />
+		value="${secure.key}" />
 	<configuration-properties
 		doc:name="Configuration properties"
 		doc:id="50e1994d-65ee-4999-bf22-2d12489402fb"
@@ -94,7 +96,31 @@ http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mu
 		</db:oracle-connection>
 	</db:config>
 	<salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config" doc:id="5f5ed9c2-2bb8-40cc-a550-fe4844394037" >
-		<salesforce:basic-connection username="${secure::sf.user}" password="${secure::sf.password}" securityToken="${secure::sf.token}" url="${sf.authURL}"/>
+		<salesforce:oauth-client-credentials-connection >
+			<salesforce:oauth-client-credentials clientId="${secure::sf.oauth.consumerKey}" clientSecret="${secure::sf.oauth.consumerSecret}" tokenUrl="${sf.tokenEndpoint}" />
+			<salesforce:oauth-store-config objectStore="ObjectStore_SFAuth" />
+		</salesforce:oauth-client-credentials-connection>
 	</salesforce:sfdc-config>
+<outlook365:outlook365-config name="Outlook365_Outlook365_Config" doc:name="Outlook365 Outlook365 Config" doc:id="9ad42a53-f170-4801-8a37-0325c355efff" >
+<outlook365:oauth-client-credentials-connection baseUrl="${outlook.BaseURL}" >
+<outlook365:oauth-client-credentials clientId="${secure::outlook.client_id}" clientSecret="${secure::outlook.client_secret}" tokenUrl="${outlook.tokenURL}" scopes="${outlook.scopes}" />
+<outlook365:oauth-store-config objectStore="Object_store" />
+</outlook365:oauth-client-credentials-connection>
+</outlook365:outlook365-config>
+<os:config name="ObjectStore_Config-outlook" doc:name="ObjectStore Config" doc:id="e67b6962-d376-4ae4-a395-8ce453b0a3ba" >
+<os:connection >
+<reconnection />
+</os:connection>
+</os:config>
+<os:object-store name="Object_store" doc:name="Object store" doc:id="fa0a0df4-2562-488d-bbb8-2a8509f2d9db" maxEntries="${objectstore.maxEntry}" entryTtl="${objectstore.ttl}" expirationInterval="${objectstore.expInterval}" config-ref="ObjectStore_Config-outlook" />
+	<os:config name="ObjectStore-SFOauth" doc:name="ObjectStore Config" doc:id="64941629-376d-450e-ac65-17d3634c983e" >
+		<os:connection >
+			<reconnection >
+				<reconnect-forever blocking="false"/>
+			</reconnection>
+		</os:connection>
+	</os:config>
+	<os:object-store name="ObjectStore_SFAuth" doc:name="Object store" doc:id="c4dc6492-0792-4556-9f57-933cbaa8cf18" config-ref="ObjectStore-SFOauth" /> 
+
 
 </mule>

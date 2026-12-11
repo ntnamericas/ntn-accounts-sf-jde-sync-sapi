@@ -2,7 +2,9 @@ db:
   password: "![ij6UP3XXjZM=]"
   user: "![c6/KkkNKJ/o=]"
   
-
+outlook:
+  client_id: "![U13gBD8x24vFufV3KGX8YBv+HgbIQtJkKEiyApL+cR9XDBc71jLO3g==]"      
+  client_secret: "![ORz/BKcKkZwzw9mIC4Asjvqh39+jz680JM2Ax+HvGpBr57wPELBi6X3oOcc58/Mz]"
 
 #ntn web service details
 wsdl:
