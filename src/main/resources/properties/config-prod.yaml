@@ -4,7 +4,17 @@ https:
   port: "8081"
   path: "/api/v1/*"
 
+outlook:
+  BaseURL: 'https://graph.microsoft.com/v1.0'  
+  tokenURL: 'https://login.microsoftonline.com/9180b8ab-ddaa-4d73-b2aa-fbf527b822c0/oauth2/v2.0/token'
+  scopes: 'https://graph.microsoft.com/.default'
+  user: 'donotreply@ntnusa.com'
 
+objectstore:
+  maxEntry: '1'
+  ttl: '3300'
+  expInterval: '3599'
+  
 db:
   host: "129.147.16.38"
   port: "1521"
@@ -15,6 +25,11 @@ db:
         
 sf:
   authURL: "https://login.salesforce.com/services/Soap/u/56.0" 
+  user: "mulesoftintegration@ntnusa.com"
+  URL: "https://ntnconnect.my.salesforce.com/services/oauth2/token"  
+  tokenEndpoint: "https://ntnconnect.my.salesforce.com/services/oauth2/token"
+  oauth.grant_type: "client_credentials"
+  oauth.scopes: "api, refresh_token, offline_access, client_credentials"
                   
 #ntn web service details
 wsdl:
